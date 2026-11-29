@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Region 19 Baseball (student redesign prototype)</title>
+<style>
+:root {
+  --ink: #14202e;
+  --mute: #4a5868;
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --line: #d3d9e0;
+  --brand: #0b3d78;
+  --brand-ink: #ffffff;
+  --accent: #0b5fc4;
+  --hi: #fff3bf;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+a:focus-visible, summary:focus-visible, h2:focus-visible, h4:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }
+.skip { position: absolute; left: -999px; top: 0; background: #fff; color: #000; padding: 8px 12px; z-index: 100; }
+.skip:focus { left: 8px; top: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.proto { background: var(--hi); color: #3b3000; font-size: .85rem; padding: 6px 12px; text-align: center; border-bottom: 1px solid #e6cf6a; }
+
+.top { background: var(--brand); color: var(--brand-ink); position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+.top-inner { display: flex; align-items: baseline; gap: 12px; padding: 8px 16px 0; max-width: 1000px; margin: 0 auto; }
+.brand { color: #fff; font-weight: 600; text-decoration: none; font-size: .95rem; }
+.brand:hover { text-decoration: underline; }
+.top h1 { margin: 0; font-size: 1.35rem; }
+.jump { display: flex; align-items: center; gap: 10px; padding: 8px 16px 10px; max-width: 1000px; margin: 0 auto; overflow-x: auto; }
+.jump-label { font-weight: 700; white-space: nowrap; font-size: .95rem; }
+.jump ul { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.jump a { display: block; white-space: nowrap; background: #fff; color: var(--brand); font-weight: 700; text-decoration: none; padding: 10px 16px; border-radius: 999px; min-height: 44px; line-height: 24px; }
+.jump a:hover { background: #e3eefc; }
+.jump a:focus-visible { outline: 3px solid #ffbf00; outline-offset: 2px; }
+.status { margin: 0; background: #ffe3e3; color: #7a0000; padding: 8px 16px; font-weight: 600; }
+
+main { max-width: 1000px; margin: 0 auto; padding: 8px 16px 32px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin: 16px 0; scroll-margin-top: 130px; }
+section h2 { margin: 0 0 4px; font-size: 1.4rem; color: var(--brand); border-bottom: 3px solid var(--brand); padding-bottom: 6px; }
+.sub { margin: 8px 0 12px; color: var(--mute); font-size: .95rem; }
+h3 { margin: 16px 0 8px; font-size: 1.1rem; }
+.arrived { animation: flash 1.6s ease-out; }
+@keyframes flash { 0% { background: var(--hi); } 100% { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .arrived { animation: none; background: var(--hi); } }
+
+/* scoreboard */
+.games { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.games li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.gd { font-size: .8rem; color: var(--mute); margin-bottom: 4px; }
+.gt { display: flex; justify-content: space-between; gap: 8px; }
+.gt b { font-variant-numeric: tabular-nums; }
+.games a { font-size: .9rem; display: inline-block; margin-top: 4px; }
+
+/* tables */
+.tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; min-width: 620px; background: #fff; }
+th, td { padding: 8px 10px; text-align: center; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+thead th { background: #14202e; color: #fff; font-size: .85rem; }
+tbody th[scope=row] { text-align: left; font-weight: 600; white-space: nowrap; }
+tbody tr:nth-child(even) { background: #f3f6fa; }
+tbody tr:hover { background: #e6effa; }
+th:first-child, td:first-child { position: sticky; left: 0; background: inherit; }
+thead th:first-child { background: #14202e; }
+tbody th[scope=row] { background: #fff; }
+tbody tr:nth-child(even) th[scope=row] { background: #f3f6fa; }
+
+/* leaders */
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; padding: 0; }
+.chips a { display: block; padding: 10px 14px; min-height: 44px; border: 2px solid var(--brand); border-radius: 999px; font-weight: 600; text-decoration: none; color: var(--brand); background: #fff; }
+.chips a:hover { background: #e3eefc; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 10px; padding: 12px; scroll-margin-top: 130px; }
+.card h4 { margin: 0 0 6px; font-size: 1rem; color: var(--brand); }
+.card ol { margin: 0; padding: 0; list-style: none; }
+.card li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid var(--line); }
+.card li:first-child { border-top: 0; }
+.who { display: flex; flex-direction: column; }
+.team { font-size: .8rem; text-transform: uppercase; color: var(--mute); }
+.tm { color: var(--mute); text-decoration: none; }
+.tm:hover { text-decoration: underline; }
+.more { display: inline-block; margin-top: 6px; font-size: .9rem; }
+
+/* news + more */
+.news { list-style: none; margin: 0 0 12px; padding: 0; }
+.news li { padding: 8px 0; border-top: 1px solid var(--line); }
+.news li:first-child { border-top: 0; }
+.date { display: block; font-size: .8rem; color: var(--mute); }
+details { border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; }
+summary { cursor: pointer; padding: 12px 14px; font-weight: 600; min-height: 44px; }
+.links { columns: 2 220px; margin: 0; padding: 0 14px 12px 34px; }
+.links li { padding: 4px 0; }
+.empty { color: var(--mute); font-style: italic; }
+
+.foot { background: #14202e; color: #fff; padding: 16px; }
+.foot ul { display: flex; flex-wrap: wrap; gap: 8px 20px; list-style: none; margin: 0 0 8px; padding: 0; max-width: 1000px; margin-inline: auto; }
+.foot a { color: #cfe3ff; }
+.foot p { max-width: 1000px; margin: 8px auto; }
+.small { font-size: .8rem; color: #b8c4d2; }
+
+@media (max-width: 480px) {
+  .top h1 { font-size: 1.15rem; }
+  section { padding: 12px; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="proto" role="note">Student redesign prototype for AI 101. Not the official site. Data is a snapshot copied from a saved copy of region19.org/sports/bsb/index on 2026-11-18 (2025-26 season). Links go to the real Region 19 site.</div>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="https://www.region19.org/index">NJCAA Region 19</a>
+    <h1>Baseball</h1>
+  </div>
+  <nav class="jump" aria-label="Jump to a section on this page">
+    <span class="jump-label" id="jl">Jump to:</span>
+    <ul aria-labelledby="jl">
+      <li><a href="#scoreboard" data-jump>Scoreboard &amp; Events</a></li>
+      <li><a href="#standings" data-jump>Standings</a></li>
+      <li><a href="#leaders" data-jump>Stat Leaders</a></li>
+      <li><a href="#news" data-jump>News</a></li>
+    </ul>
+  </nav>
+  <p id="jump-status" class="status" role="status" aria-live="polite" hidden></p>
+</header>
+<main id="main">
+<section id="scoreboard" aria-labelledby="h-score"><h2 id="h-score" tabindex="-1">Scoreboard &amp; Events</h2>
+<p class="sub">Most recent results. <a href="https://www.region19.org/composite">View all events</a></p>
+<ul class="games">
+<li><div class="gd">Wed, May/27 &middot; Final</div><div class="gt"><span>RCSJ-Gloucester</span><b>8</b></div><div class="gt"><span>vs SUNY Niagara</span><b>12</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260527_x2vl.xml">Box score</a></li>
+<li><div class="gd">Tue, May/26 &middot; Final - 9 innings</div><div class="gt"><span>Dallas College Eastfield</span><b>10</b></div><div class="gt"><span>vs RCSJ-Gloucester</span><b>12</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260526_i9z5.xml">Box score</a></li>
+<li><div class="gd">Tue, May/26 &middot; Final - 6 innings</div><div class="gt"><span>RCSJ-Gloucester</span><b>17</b></div><div class="gt"><span>vs Northern Essex Community College</span><b>2</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260526_xxc5.xml">Box score</a></li>
+<li><div class="gd">Mon, May/25 &middot; Final - 9 innings</div><div class="gt"><span>Brookdale</span><b>12</b></div><div class="gt"><span>vs RCSJ-Gloucester</span><b>16</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260525_t0pa.xml">Box score</a></li>
+<li><div class="gd">Sun, May/24 &middot; Final</div><div class="gt"><span>SUNY Niagara</span><b>9</b></div><div class="gt"><span>vs RCSJ-Gloucester</span><b>7</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260524_bcly.xml">Box score</a></li>
+<li><div class="gd">Sun, May/24 &middot; Final</div><div class="gt"><span>Oakton Community College</span><b>14</b></div><div class="gt"><span>vs Brookdale</span><b>15</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260524_6jao.xml">Box score</a></li>
+<li><div class="gd">Sat, May/23 &middot; Final</div><div class="gt"><span>Brookdale</span><b>7</b></div><div class="gt"><span>vs Alexandria Technical &amp; Community College</span><b>12</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260523_g1dm.xml">Box score</a></li>
+<li><div class="gd">Sat, May/23 &middot; Final - 6 innings - Weather Delay</div><div class="gt"><span>Caldwell Community College &amp; Technical Institute</span><b>2</b></div><div class="gt"><span>vs RCSJ-Gloucester</span><b>12</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260523_3b9q.xml">Box score</a></li>
+<li><div class="gd">Sun, May/17 &middot; Final</div><div class="gt"><span>Mercer</span><b>3</b></div><div class="gt"><span>vs Monroe Community College</span><b>6</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260517_4e1a.xml">Box score</a></li>
+<li><div class="gd">Sat, May/16 &middot; Final</div><div class="gt"><span>Brookdale</span><b>18</b></div><div class="gt"><span>vs RCSJ-Gloucester</span><b>25</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260516_4nj5.xml">Box score</a></li>
+<li><div class="gd">Sat, May/16 &middot; Final</div><div class="gt"><span>Ulster County Community College</span><b>6</b></div><div class="gt"><span>at Mercer</span><b>7</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260516_ah1f.xml">Box score</a></li>
+<li><div class="gd">Sat, May/16 &middot; Final - 6 innings</div><div class="gt"><span>Mercer</span><b>3</b></div><div class="gt"><span>vs Monroe Community College</span><b>13</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260516_g13o.xml">Box score</a></li>
+<li><div class="gd">Sat, May/16 &middot; Final</div><div class="gt"><span>Brookdale</span><b>11</b></div><div class="gt"><span>vs RCSJ-Gloucester</span><b>12</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260516_w2g5.xml">Box score</a></li>
+<li><div class="gd">Fri, May/15 &middot; Final - 5 innings</div><div class="gt"><span>Mercer</span><b>12</b></div><div class="gt"><span>vs Ulster County Community College</span><b>1</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260515_vct3.xml">Box score</a></li>
+<li><div class="gd">Fri, May/15 &middot; Final</div><div class="gt"><span>Middlesex</span><b>3</b></div><div class="gt"><span>at RCSJ-Gloucester</span><b>4</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260515_o3ec.xml">Box score</a></li>
+<li><div class="gd">Fri, May/15 &middot; Final</div><div class="gt"><span>Middlesex</span><b>4</b></div><div class="gt"><span>vs Brookdale</span><b>6</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260515_j7k8.xml">Box score</a></li>
+<li><div class="gd">Thu, May/14 &middot; Final</div><div class="gt"><span>Camden</span><b>2</b></div><div class="gt"><span>at RCSJ-Gloucester</span><b>7</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260514_y44k.xml">Box score</a></li>
+<li><div class="gd">Thu, May/14 &middot; Final</div><div class="gt"><span>Camden</span><b>7</b></div><div class="gt"><span>vs Brookdale</span><b>11</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260514_s40r.xml">Box score</a></li>
+<li><div class="gd">Thu, May/14 &middot; Final</div><div class="gt"><span>Middlesex</span><b>13</b></div><div class="gt"><span>at RCSJ-Gloucester</span><b>5</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260514_opuc.xml">Box score</a></li>
+<li><div class="gd">Sat, May/09 &middot; Final - 5 innings</div><div class="gt"><span>Salem</span><b>3</b></div><div class="gt"><span>at Brookdale</span><b>18</b></div><a href="https://www.region19.org/sports/bsb/2025-26/boxscores/20260509_963c.xml">Box score</a></li>
+</ul>
+</section>
+<section id="standings" aria-labelledby="h-stand"><h2 id="h-stand" tabindex="-1">Region 19 Standings</h2>
+<p class="sub">W-L is wins and losses (the overall column can include ties). PCT is winning percentage. Conference is GSAC or EPAC. <a href="https://www.region19.org/sports/bsb/2025-26/standings">Full standings</a></p>
+<h3>DIV-II</h3>
+<div class="tw"><table><caption class="sr">DIV-II standings</caption><thead><tr><th scope="col">School</th><th scope="col">Region W-L</th><th scope="col">PCT</th><th scope="col">Overall W-L</th><th scope="col">PCT</th><th scope="col">Conference</th><th scope="col">Conf. W-L</th><th scope="col">PCT</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=qfr9s16smkd9tbaw">Mercer</a></th><td>13-2</td><td>0.867</td><td>35-15-1</td><td>0.696</td><td>GSAC</td><td>8-1</td><td>0.889</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=d24wdijwe4a1woly">Sussex</a></th><td>12-3</td><td>0.800</td><td>28-18</td><td>0.609</td><td>GSAC</td><td>8-2</td><td>0.800</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=y761sasfuihkvwst">Lackawanna</a></th><td>10-5</td><td>0.667</td><td>21-28-1</td><td>0.430</td><td>EPAC</td><td>3-0</td><td>1.000</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=ya2rkk59h0rryjr3">Raritan Valley</a></th><td>5-10</td><td>0.333</td><td>18-18</td><td>0.500</td><td>GSAC</td><td>3-6</td><td>0.333</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=7fq8xz6sgj1bn5dh">Delaware Tech</a></th><td>4-11</td><td>0.267</td><td>18-20</td><td>0.474</td><td>EPAC</td><td>0-3</td><td>0.000</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=wp86hylca9debgto">Morris</a></th><td>1-14</td><td>0.067</td><td>3-24</td><td>0.111</td><td>GSAC</td><td>0-9</td><td>0.000</td></tr>
+</tbody></table></div>
+<h3>DIV-III</h3>
+<div class="tw"><table><caption class="sr">DIV-III standings</caption><thead><tr><th scope="col">School</th><th scope="col">Region W-L</th><th scope="col">PCT</th><th scope="col">Overall W-L</th><th scope="col">PCT</th><th scope="col">Conference</th><th scope="col">Conf. W-L</th><th scope="col">PCT</th></tr></thead><tbody>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=l2887w91sqtjdn4v">RCSJ-Gloucester</a></th><td>28-5</td><td>0.848</td><td>44-13</td><td>0.772</td><td>GSAC</td><td>20-5</td><td>0.800</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=yl8geixvcbxvlpj8">Brookdale</a></th><td>25-8</td><td>0.758</td><td>44-14-1</td><td>0.754</td><td>GSAC</td><td>20-5</td><td>0.800</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=ovlki16w2gwb98o8">RCSJ-Cumberland</a></th><td>24-9</td><td>0.727</td><td>32-13-1</td><td>0.707</td><td>GSAC</td><td>18-6</td><td>0.750</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=fmgcgnf763dxl3kz">Middlesex</a></th><td>23-10</td><td>0.697</td><td>38-17</td><td>0.691</td><td>GSAC</td><td>18-8</td><td>0.692</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=k8o9ph6hi5a9vdbf">Northampton</a></th><td>23-11</td><td>0.676</td><td>32-19</td><td>0.627</td><td>EPAC</td><td>6-0</td><td>1.000</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=rbcmd44ygcq81ue1">Camden</a></th><td>22-11</td><td>0.667</td><td>27-17</td><td>0.614</td><td>GSAC</td><td>14-10</td><td>0.583</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=ly2oov55sjp1zszv">Salem</a></th><td>18-15</td><td>0.545</td><td>23-28</td><td>0.451</td><td>GSAC</td><td>15-11</td><td>0.577</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=in6hw16wo8cvw2zp">Montgomery</a></th><td>17-16</td><td>0.515</td><td>17-18</td><td>0.486</td><td>EPAC</td><td>3-3</td><td>0.500</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=vi6aeomp95aqffqe">Ocean</a></th><td>16-18</td><td>0.471</td><td>19-21</td><td>0.475</td><td>GSAC</td><td>10-15</td><td>0.400</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=3knqluj9vaqe7jf6">Bergen</a></th><td>11-22</td><td>0.333</td><td>13-29</td><td>0.310</td><td>GSAC</td><td>11-16</td><td>0.407</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=mv1evq0d7krvwqvs">Atlantic Cape</a></th><td>5-28</td><td>0.152</td><td>5-28</td><td>0.152</td><td>GSAC</td><td>2-23</td><td>0.080</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=1wc05ylce71shnol">Union</a></th><td>3-30</td><td>0.091</td><td>7-33</td><td>0.175</td><td>GSAC</td><td>0-25</td><td>0.000</td></tr>
+<tr><th scope="row"><a href="https://www.region19.org/sports/bsb/2025-26/schedule?teamId=92rkfk67rxyhxlkx">Delaware County</a></th><td>1-33</td><td>0.029</td><td>2-33</td><td>0.057</td><td>EPAC</td><td>0-10</td><td>0.000</td></tr>
+</tbody></table></div>
+</section>
+<section id="leaders" aria-labelledby="h-lead"><h2 id="h-lead" tabindex="-1">Stat Leaders</h2>
+<p class="sub">Top five in each category. Pick a stat:</p>
+<ul class="chips"><li><a href="#lead-batting-average" data-jump>Batting Average</a></li><li><a href="#lead-runs-batted-in" data-jump>Runs Batted In</a></li><li><a href="#lead-home-runs" data-jump>Home Runs</a></li><li><a href="#lead-stolen-bases" data-jump>Stolen Bases</a></li><li><a href="#lead-earned-run-average" data-jump>Earned Run Average</a></li><li><a href="#lead-wins" data-jump>Wins</a></li><li><a href="#lead-strikeouts" data-jump>Strikeouts</a></li><li><a href="#lead-saves" data-jump>Saves</a></li></ul>
+<h3 class="cat">Hitting</h3>
+<div class="cards">
+<article class="card" id="lead-batting-average" aria-labelledby="lh-batting-average"><h4 id="lh-batting-average" tabindex="-1">Batting Average</h4><ol><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=yzt9lw0s9lgbiu8v">Dawson Smail</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=yl8geixvcbxvlpj8" class="tm">Brookdale</a></span></span><b>.500</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=5cmczvxf62ipnu8y">Jordan Raba</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=qfr9s16smkd9tbaw" class="tm">Mercer</a></span></span><b>.497</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=v477t6kvcz6rwkfy">Nicco Maribo</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=yl8geixvcbxvlpj8" class="tm">Brookdale</a></span></span><b>.459</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=ab3nbsxpovjfel0q">Nick Slogik</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>.455</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=rv1eccwq3c3z8jv0">Jack Mustaro</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>.452</b></li></ol><a class="more" href="https://www.region19.org/sports/bsb/2025-26/players?pos=h&amp;sort=avg">Complete leaders: Batting Average</a></article>
+<article class="card" id="lead-runs-batted-in" aria-labelledby="lh-runs-batted-in"><h4 id="lh-runs-batted-in" tabindex="-1">Runs Batted In</h4><ol><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=rv1eccwq3c3z8jv0">Jack Mustaro</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>99</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=ab3nbsxpovjfel0q">Nick Slogik</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>98</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=r09dttvzuenwyrg8">Alex Apicella</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>89</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=d97j73gidec1zbj5">Nick Izzo</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>82</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=jejl7dtabqfapdp6">Anthony Pizzuti</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=yl8geixvcbxvlpj8" class="tm">Brookdale</a></span></span><b>79</b></li></ol><a class="more" href="https://www.region19.org/sports/bsb/2025-26/players?pos=h&amp;sort=rbi">Complete leaders: Runs Batted In</a></article>
+<article class="card" id="lead-home-runs" aria-labelledby="lh-home-runs"><h4 id="lh-home-runs" tabindex="-1">Home Runs</h4><ol><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=ab3nbsxpovjfel0q">Nick Slogik</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>23</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=rv1eccwq3c3z8jv0">Jack Mustaro</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>19</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=d97j73gidec1zbj5">Nick Izzo</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>17</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=r09dttvzuenwyrg8">Alex Apicella</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>16</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=m48tff6ol84xo2j2">Ryan Adams</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=yl8geixvcbxvlpj8" class="tm">Brookdale</a></span></span><b>11</b></li></ol><a class="more" href="https://www.region19.org/sports/bsb/2025-26/players?pos=h&amp;sort=hr">Complete leaders: Home Runs</a></article>
+<article class="card" id="lead-stolen-bases" aria-labelledby="lh-stolen-bases"><h4 id="lh-stolen-bases" tabindex="-1">Stolen Bases</h4><ol><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=je5hin99lg0amzgn">Tyler Hacker</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=ly2oov55sjp1zszv" class="tm">Salem</a></span></span><b>60</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=xg28th1vkjjtd3xm">Mike Porzio</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=d24wdijwe4a1woly" class="tm">Sussex</a></span></span><b>45</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=9umtwbqms47d2ihn">Cliff Wysinger</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=ly2oov55sjp1zszv" class="tm">Salem</a></span></span><b>45</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=5ofrtii8upxixnfv">Jason LeBold</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=ly2oov55sjp1zszv" class="tm">Salem</a></span></span><b>43</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=0ithzlj977bld0b7">Ethan Reyes</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=92rkfk67rxyhxlkx" class="tm">Delaware County</a></span></span><b>41</b></li></ol><a class="more" href="https://www.region19.org/sports/bsb/2025-26/players?pos=h&amp;sort=sb">Complete leaders: Stolen Bases</a></article>
+</div>
+<h3 class="cat">Pitching</h3>
+<div class="cards">
+<article class="card" id="lead-earned-run-average" aria-labelledby="lh-earned-run-average"><h4 id="lh-earned-run-average" tabindex="-1">Earned Run Average</h4><ol><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=vivz75oo7wdqzpht">Nick Mokienko</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=rbcmd44ygcq81ue1" class="tm">Camden</a></span></span><b>2.02</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=x9bzjvgyx2k5bfbt">Lucas D&#x27;Agostino</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=ovlki16w2gwb98o8" class="tm">RCSJ-Cumberland</a></span></span><b>2.11</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=7d6yptafc0q1hais">Dan Nafziger</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=vi6aeomp95aqffqe" class="tm">Ocean</a></span></span><b>2.64</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=d8aydqcx5dnxoaij">Nick Williamson</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=7fq8xz6sgj1bn5dh" class="tm">Delaware Tech</a></span></span><b>2.90</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=bhwutfr5345hbsl0">Doug King</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>3.08</b></li></ol><a class="more" href="https://www.region19.org/sports/bsb/2025-26/players?pos=p&amp;sort=era">Complete leaders: Earned Run Average</a></article>
+<article class="card" id="lead-wins" aria-labelledby="lh-wins"><h4 id="lh-wins" tabindex="-1">Wins</h4><ol><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=w1jvdkm2mxiqzwwa">Nicholas Anderson</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=fmgcgnf763dxl3kz" class="tm">Middlesex</a></span></span><b>9</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=vivz75oo7wdqzpht">Nick Mokienko</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=rbcmd44ygcq81ue1" class="tm">Camden</a></span></span><b>8</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=y3efwdvh2hgz0dyg">Gary Perone III</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=yl8geixvcbxvlpj8" class="tm">Brookdale</a></span></span><b>8</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=unalq4ipp0of488v">Jeffrey Barham</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=yl8geixvcbxvlpj8" class="tm">Brookdale</a></span></span><b>8</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=z83ysuuhj4i0v3vg">Ryan Beebe</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=ovlki16w2gwb98o8" class="tm">RCSJ-Cumberland</a></span></span><b>6</b></li></ol><a class="more" href="https://www.region19.org/sports/bsb/2025-26/players?pos=p&amp;sort=pw">Complete leaders: Wins</a></article>
+<article class="card" id="lead-strikeouts" aria-labelledby="lh-strikeouts"><h4 id="lh-strikeouts" tabindex="-1">Strikeouts</h4><ol><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=wuus5hvdwd9qbtje">Bryson Kirby</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>75</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=vivz75oo7wdqzpht">Nick Mokienko</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=rbcmd44ygcq81ue1" class="tm">Camden</a></span></span><b>74</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=7d6yptafc0q1hais">Dan Nafziger</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=vi6aeomp95aqffqe" class="tm">Ocean</a></span></span><b>73</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=75zmjkyyg27kab7a">Ben Linzer</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=ya2rkk59h0rryjr3" class="tm">Raritan Valley</a></span></span><b>70</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=7sjy7qqbb4h880am">Mike Faulls</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=rbcmd44ygcq81ue1" class="tm">Camden</a></span></span><b>66</b></li></ol><a class="more" href="https://www.region19.org/sports/bsb/2025-26/players?pos=p&amp;sort=pk">Complete leaders: Strikeouts</a></article>
+<article class="card" id="lead-saves" aria-labelledby="lh-saves"><h4 id="lh-saves" tabindex="-1">Saves</h4><ol><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=9tfy2mu0w8iosfhl">CJ Brewer</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=qfr9s16smkd9tbaw" class="tm">Mercer</a></span></span><b>5</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=nlei91er8sy1la2s">Thomas Diffley</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=yl8geixvcbxvlpj8" class="tm">Brookdale</a></span></span><b>4</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=n0sd67ksy3x2zqv1">Derek Apa</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=d24wdijwe4a1woly" class="tm">Sussex</a></span></span><b>3</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=1rmowm21t7770xdt">Matt Hewitt</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=l2887w91sqtjdn4v" class="tm">RCSJ-Gloucester</a></span></span><b>3</b></li><li><span class="who"><a href="https://www.region19.org/sports/bsb/2025-26/players?id=0qwzoku3vah9g6mg">Matt Desiderio</a> <span class="team"><a href="https://www.region19.org/sports/bsb/2025-26/teams?id=yl8geixvcbxvlpj8" class="tm">Brookdale</a></span></span><b>3</b></li></ol><a class="more" href="https://www.region19.org/sports/bsb/2025-26/players?pos=p&amp;sort=sv">Complete leaders: Saves</a></article>
+</div>
+</section>
+<section id="news" aria-labelledby="h-news"><h2 id="h-news" tabindex="-1">News</h2>
+<ul class="news">
+<li><span class="date">May 21, 2026</span> <a href="https://www.region19.org/sports/bsb/2025-26/releases/20260521nm67yc">GSAC Announces 2026 Division II Baseball All-Conference Team</a></li>
+<li><span class="date">May 20, 2026</span> <a href="https://www.region19.org/general/2025-26/releases/20260520pzqf8m">Region XIX D2 Baseball All-Region Team Selected</a></li>
+<li><span class="date">May 20, 2026</span> <a href="https://www.region19.org/sports/bsb/2025-26/releases/20260520l1gfbb">Division III ALL GSAC</a></li>
+<li><span class="date">May 19, 2026</span> <a href="https://www.region19.org/general/2025-26/releases/20260519jzhxq0">Region XIX D3 Baseball All-Region Team announced</a></li>
+<li><span class="date">May 17, 2026</span> <a href="https://www.region19.org/sports/bsb/2025-26/releases/20260517vtxza8">RCSJ-Gloucester Claims Region 19 Title</a></li>
+</ul>
+<p><a href="https://www.region19.org/sports/bsb/2025-26/news">All baseball news</a> &middot; <a href="https://www.region19.org/Forms/BASEBALL_SPORT_CODE_APRIL_5_2023_TT_-1-_-_MD_Update_4-17-23">Region baseball sport code</a> &middot; <a href="https://www.region19.org/Division_III_Baseball_Past_Champions">DIII past champions</a> &middot; <a href="https://www.region19.org/Forms/2025-2026_NJCAA_Baseball_Sportsmanship_Chart.pdf">Sportsmanship chart</a> &middot; <a href="https://www.region19.org/Forms/Region_19_Baseball_Bat_Testing_Protocol_.pdf">Bat testing</a></p>
+</section>
+<section id="more" aria-labelledby="h-more"><h2 id="h-more">More from Region 19</h2>
+<p class="sub">Everything from the original top menu, tucked away so the page stays short.</p>
+<details><summary>Sports</summary><ul class="links"><li><a href="https://www.region19.org/sports/bsb/index">Baseball (M)</a></li><li><a href="https://www.region19.org/sports/mbkb/index">Basketball (M)</a></li><li><a href="https://www.region19.org/sports/wbkb/index">Basketball (W)</a></li><li><a href="https://www.region19.org/sports/mxc/index">Cross Country (M)</a></li><li><a href="https://www.region19.org/sports/wxc/index">Cross Country (W)</a></li><li><a href="https://www.region19.org/sports/fball/index">Football (M)</a></li><li><a href="https://www.region19.org/sports/mgolf/index">Golf (M)</a></li><li><a href="https://www.region19.org/sports/wgolf/index">Golf (W)</a></li><li><a href="https://www.region19.org/sports/mlax/index">Lacrosse (M)</a></li><li><a href="https://www.region19.org/sports/wlax/index">Lacrosse (W)</a></li><li><a href="https://www.region19.org/sports/msoc/index">Soccer (M)</a></li><li><a href="https://www.region19.org/sports/wsoc/index">Soccer (W)</a></li><li><a href="https://www.region19.org/sports/sball/index">Softball (W)</a></li><li><a href="https://www.region19.org/sports/mten/index">Tennis (M)</a></li><li><a href="https://www.region19.org/sports/wten/index">Tennis (W)</a></li><li><a href="https://www.region19.org/sports/mtrack/index">Track &amp; Field (M)</a></li><li><a href="https://www.region19.org/sports/wtrack/index">Track &amp; Field (W)</a></li><li><a href="https://www.region19.org/sports/mvball/index">Volleyball (M)</a></li><li><a href="https://www.region19.org/sports/wvball/index">Volleyball (W)</a></li><li><a href="https://www.region19.org/sports/wrest/index">Wrestling (M)</a></li><li><a href="https://www.region19.org/sports/wwrest/index">Wrestling (W)</a></li></ul></details>
+<details><summary>About</summary><ul class="links"><li><a href="https://www.region19.org/Forms/Region_19_Constitution_August_2025.pdf">Region 19 Constitution</a></li><li><a href="https://www.region19.org/Forms/NEW_Region_19_BYLAWS_August_2025_for_upload.pdf">Region 19 Bylaws</a></li><li><a href="https://www.region19.org/Forms/Region_19_Standards__Ethics_Code_housekeeping_March_2025.pdf">Standards &amp; Ethics Code</a></li><li><a href="https://www.region19.org/region-xix-mission-statement">Mission Statement</a></li><li><a href="https://www.region19.org/Forms/2026-27_Region_19_Committee_Membership_Updated_July_9th_TT.pdf">Region 19 Committee Membership</a></li><li><a href="https://www.region19.org/information/directory/index">Region 19 Leadership</a></li><li><a href="https://www.region19.org/treasurer-information">Treasurer Contact Information</a></li><li><a href="https://www.region19.org/Forms/Region_19_Event_Management_Overview_-_update_for_Fall_2025_July_16_Leadership_.pdf">Event Management Protocol</a></li><li><a href="https://www.region19.org/Forms/Region_19_Health_and_Safety_Code_2025.pdf">Health &amp; Safety Code</a></li><li><a href="https://www.region19.org/d/Thunder_Lightning_Safety.pdf">Thunder &amp; Lightning Policy</a></li><li><a href="https://www.region19.org/sports/bsb/index">[A:https://www.region19.org/index]</a></li></ul></details>
+<details><summary>Forms</summary><ul class="links"><li><a href="https://www.region19.org/Forms/Region_19_Championship_Event_Application_Form">Championship Host Bid Form</a></li><li><a href="https://www.region19.org/secure/Region_19_Complaint_Form">Region Complaint Form</a></li><li><a href="https://www.region19.org/secure/No_Contest-_Forfeit_Form">No Contest / Forfeit Form</a></li><li><a href="https://www.region19.org/Forms/Legislative_Proposal_Form_Spring_2025.docx">Legislative Proposal Form</a></li><li><a href="https://www.region19.org/Forms/Basketball_Tech_Form">Basketball Tech Foul Report Form</a></li><li><a href="https://www.region19.org/Forms/Hall_of_Fame_Nomination_Form">Hall of Fame Nomination Form</a></li></ul></details>
+<details><summary>Women In Sports</summary><ul class="links"><li><a href="https://www.region19.org/Forms/WIS_Committee_September_2024.pdf">Committee Members</a></li><li><a href="https://region19.prestosports.com/general/2025-26/releases/20250909pfiqt4">The Benefits Of Women&#x27;s Sports</a></li></ul></details>
+<details><summary>Hall of Fame / Awards</summary><ul class="links"><li><a href="https://www.region19.org/hof/index">HOF Inductees</a></li><li><a href="https://www.region19.org/Robert_Zifchak_Award">Robert Zifchak Award</a></li><li><a href="https://www.region19.org/Forms/ZIFCHAK_AWARD_NOMINATION_FORM">Zifchak Award Nomination Form</a></li><li><a href="https://www.region19.org/John_Stauff_Award">John Stauff Award</a></li><li><a href="https://www.region19.org/Forms/STAUFF_AWARD_NOMINATION_FORM">Stauff Award Nomination Form</a></li><li><a href="https://www.region19.org/Eosso_Award_Winners_">Augie Eosso Award</a></li><li><a href="https://www.region19.org/Forms/Eosso_Award_Nomination_Form">Eosso Award Nomination Form</a></li><li><a href="https://www.region19.org/Ron_Case_Award">Ron Case Award</a></li><li><a href="https://www.region19.org/Forms/Case_Award_Nomination_Form">Case Award Nomination Award</a></li><li><a href="https://www.region19.org/Champions_of_Character">Champions of Character</a></li><li><a href="https://www.region19.org/sports/bsb/index">Baseball</a></li></ul></details>
+</section>
+</main>
+<footer class="foot"><nav aria-label="Region 19 quick links"><ul><li><a href="https://www.region19.org/navbar-members-info-dropdown">Member Institutions</a></li><li><a href="https://www.region19.org/member-statistics">Statistics</a></li><li><a href="https://www.region19.org/upcoming-meetings">Region 19 Portal</a></li><li><a href="https://www.region19.org/admin">Admin login</a></li></ul></nav><p><a href="#main">Back to top</a></p><p class="small">Site content &copy; NJCAA Region 19. This prototype only reorganizes it for a class assignment.</p></footer>
+<script>
+// Jump links: scroll to the section, move keyboard focus to its heading, flash it so the visitor can tell they arrived.
+// If the target is missing, show a visible message instead of failing silently (failure state).
+(function () {
+  var status = document.getElementById('jump-status');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function say(msg) {
+    if (!status) return;
+    status.textContent = msg;
+    status.hidden = !msg;
+  }
+
+  function headingFor(el) {
+    if (el.matches('h2, h3, h4')) return el;
+    return el.querySelector('h2, h4') || el;
+  }
+
+  function go(hash, push) {
+    var el = null;
+    try { el = hash.length > 1 ? document.querySelector(hash) : null; } catch (e) { el = null; }
+    if (!el) {
+      say('Sorry, that section could not be found on this page. Try the full Region 19 site.');
+      return false;
+    }
+    say('');
+    el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    var h = headingFor(el);
+    if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+    h.focus({ preventScroll: true });
+    el.classList.remove('arrived');
+    void el.offsetWidth;
+    el.classList.add('arrived');
+    if (push && history.pushState) { try { history.pushState(null, '', hash); } catch (e) {} }
+    return true;
+  }
+
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[data-jump]');
+    if (!a) return;
+    ev.preventDefault();
+    go(a.getAttribute('href'), true);
+  });
+
+  window.addEventListener('hashchange', function () {
+    if (location.hash) go(location.hash, false);
+  });
+})();
+</script>
+</body>
+</html>
